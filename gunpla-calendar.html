@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GUNPLA TRACKER</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@300;400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #1a1d24;
+    --border: #2a2d35;
+    --accent: #00d4ff;
+    --accent2: #ff6b00;
+    --accent3: #7fff00;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --new: #00d4ff;
+    --restock: #ff6b00;
+    --preorder: #a855f7;
+    --limited: #7fff00;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* SCANLINE */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.1) 2px, rgba(0,0,0,0.1) 4px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+  /* HEADER */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 20px 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    animation: scan 3s linear infinite;
+  }
+
+  @keyframes scan {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .logo-main {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.8rem;
+    color: var(--accent);
+    letter-spacing: 4px;
+    text-shadow: 0 0 20px rgba(0,212,255,0.5);
+    line-height: 1;
+  }
+
+  .logo-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  .status-bar {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent3);
+    animation: pulse 2s ease-in-out infinite;
+    display: inline-block;
+    margin-right: 6px;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 2px;
+  }
+
+  /* MAIN LAYOUT */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 24px;
+    padding: 24px 0;
+  }
+
+  @media (max-width: 900px) {
+    .main-layout { grid-template-columns: 1fr; }
+  }
+
+  /* CALENDAR */
+  .calendar-section {}
+
+  .calendar-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .month-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 3px;
+    color: var(--text);
+  }
+
+  .nav-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 36px; height: 36px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .nav-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 10px rgba(0,212,255,0.2);
+  }
+
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  .day-header {
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    padding: 8px 4px;
+    letter-spacing: 1px;
+  }
+
+  .day-cell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    min-height: 80px;
+    padding: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .day-cell:hover {
+    border-color: var(--accent);
+    background: var(--surface2);
+  }
+
+  .day-cell.today {
+    border-color: var(--accent);
+    box-shadow: 0 0 12px rgba(0,212,255,0.15);
+  }
+
+  .day-cell.today .day-num {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .day-cell.other-month { opacity: 0.3; }
+
+  .day-cell.has-events::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    opacity: 0.6;
+  }
+
+  .day-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .event-chip {
+    font-size: 0.58rem;
+    padding: 2px 4px;
+    border-radius: 3px;
+    margin-bottom: 2px;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 700;
+  }
+
+  .chip-new { background: rgba(0,212,255,0.15); color: var(--new); border: 1px solid rgba(0,212,255,0.3); }
+  .chip-restock { background: rgba(255,107,0,0.15); color: var(--restock); border: 1px solid rgba(255,107,0,0.3); }
+  .chip-preorder { background: rgba(168,85,247,0.15); color: var(--preorder); border: 1px solid rgba(168,85,247,0.3); }
+  .chip-limited { background: rgba(127,255,0,0.15); color: var(--limited); border: 1px solid rgba(127,255,0,0.3); }
+
+  /* SIDEBAR */
+  .sidebar {}
+
+  /* AI SEARCH PANEL */
+  .ai-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .panel-header {
+    background: var(--surface2);
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    color: var(--accent);
+  }
+
+  .panel-body { padding: 16px; }
+
+  .search-btn {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 10px 16px;
+    border-radius: 4px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .search-btn:hover:not(:disabled) {
+    background: rgba(0,212,255,0.1);
+    box-shadow: 0 0 20px rgba(0,212,255,0.2);
+  }
+
+  .search-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .search-btn.loading::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: -100%; width: 100%; height: 2px;
+    background: var(--accent);
+    animation: loading 1.5s linear infinite;
+  }
+
+  @keyframes loading {
+    to { left: 100%; }
+  }
+
+  .ai-result {
+    margin-top: 12px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.6;
+    font-family: 'Noto Sans JP', sans-serif;
+    display: none;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+
+  .ai-result.visible { display: block; }
+
+  .ai-result::-webkit-scrollbar { width: 4px; }
+  .ai-result::-webkit-scrollbar-track { background: var(--border); }
+  .ai-result::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+  /* UPCOMING LIST */
+  .upcoming-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .upcoming-list { max-height: 400px; overflow-y: auto; }
+  .upcoming-list::-webkit-scrollbar { width: 4px; }
+  .upcoming-list::-webkit-scrollbar-track { background: var(--border); }
+  .upcoming-list::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+  .upcoming-item {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    transition: background 0.2s;
+    cursor: pointer;
+  }
+
+  .upcoming-item:hover { background: var(--surface2); }
+  .upcoming-item:last-child { border-bottom: none; }
+
+  .upcoming-date {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    min-width: 40px;
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .upcoming-date .month { font-size: 0.6rem; text-transform: uppercase; }
+  .upcoming-date .day { font-size: 1.1rem; color: var(--text); }
+
+  .upcoming-info { flex: 1; min-width: 0; }
+
+  .upcoming-name {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .upcoming-meta {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 0.62rem;
+    padding: 1px 6px;
+    border-radius: 2px;
+    font-family: 'Share Tech Mono', monospace;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .tag-new { background: rgba(0,212,255,0.15); color: var(--new); }
+  .tag-restock { background: rgba(255,107,0,0.15); color: var(--restock); }
+  .tag-preorder { background: rgba(168,85,247,0.15); color: var(--preorder); }
+  .tag-limited { background: rgba(127,255,0,0.15); color: var(--limited); }
+
+  .upcoming-price {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  /* ADD MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    width: 480px;
+    max-width: 95vw;
+    box-shadow: 0 0 40px rgba(0,212,255,0.15);
+  }
+
+  .modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+    color: var(--accent);
+  }
+
+  .close-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1.2rem;
+    line-height: 1;
+    padding: 4px;
+    transition: color 0.2s;
+  }
+
+  .close-btn:hover { color: var(--text); }
+
+  .modal-body { padding: 20px; }
+
+  .form-group { margin-bottom: 14px; }
+
+  label {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  input, select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus, select:focus { border-color: var(--accent); }
+  input::placeholder { color: var(--muted); }
+  select option { background: var(--surface2); }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .modal-footer {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  .btn-cancel {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+
+  .btn-cancel:hover { border-color: var(--text); color: var(--text); }
+
+  .btn-add {
+    background: var(--accent);
+    border: none;
+    color: #000;
+    padding: 8px 24px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 1px;
+    font-size: 1rem;
+    transition: all 0.2s;
+    font-weight: 700;
+  }
+
+  .btn-add:hover { background: #33dcff; box-shadow: 0 0 16px rgba(0,212,255,0.4); }
+
+  /* FAB */
+  .fab {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    background: var(--accent);
+    color: #000;
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 24px rgba(0,212,255,0.4);
+    transition: all 0.2s;
+    z-index: 50;
+    font-weight: 700;
+  }
+
+  .fab:hover { transform: scale(1.1); box-shadow: 0 0 32px rgba(0,212,255,0.6); }
+
+  /* EMPTY STATE */
+  .empty { text-align: center; padding: 24px; color: var(--muted); font-size: 0.78rem; font-family: 'Share Tech Mono', monospace; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 90px; right: 28px;
+    background: var(--surface2);
+    border: 1px solid var(--accent3);
+    color: var(--accent3);
+    padding: 10px 20px;
+    border-radius: 4px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    z-index: 200;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* DELETE button on hover */
+  .upcoming-item .del-btn {
+    display: none;
+    background: none;
+    border: 1px solid rgba(255,60,60,0.3);
+    color: rgba(255,60,60,0.6);
+    border-radius: 3px;
+    font-size: 0.65rem;
+    padding: 2px 6px;
+    cursor: pointer;
+    font-family: 'Share Tech Mono', monospace;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .upcoming-item:hover .del-btn { display: block; }
+  .upcoming-item .del-btn:hover { color: #ff3c3c; border-color: #ff3c3c; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <div>
+          <div class="logo-main">GUNPLA TRACKER</div>
+          <div class="logo-sub">RELEASE // RESTOCK // RESERVATION MONITOR</div>
+        </div>
+      </div>
+      <div class="status-bar">
+        <span><span class="status-dot"></span>LIVE</span>
+        <span id="clock">--:--:--</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--new)"></div>新製品</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--restock)"></div>再販</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--preorder)"></div>予約開始</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--limited)"></div>GB限定品</div>
+  </div>
+
+  <div class="main-layout">
+    <!-- CALENDAR -->
+    <div class="calendar-section">
+      <div class="calendar-nav">
+        <button class="nav-btn" onclick="changeMonth(-1)">←</button>
+        <div class="month-title" id="monthTitle"></div>
+        <button class="nav-btn" onclick="changeMonth(1)">→</button>
+      </div>
+      <div class="calendar-grid" id="calendarGrid">
+        <div class="day-header">SUN</div>
+        <div class="day-header">MON</div>
+        <div class="day-header">TUE</div>
+        <div class="day-header">WED</div>
+        <div class="day-header">THU</div>
+        <div class="day-header">FRI</div>
+        <div class="day-header">SAT</div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <!-- AI PANEL -->
+      <div class="ai-panel">
+        <div class="panel-header">
+          <span style="color:var(--accent);font-size:0.8rem">⚡</span>
+          <div class="panel-title">AI 情報収集</div>
+        </div>
+        <div class="panel-body">
+          <p style="font-size:0.75rem;color:var(--muted);margin-bottom:12px;line-height:1.5;">AIが最新のガンプラ発売・再販情報を検索してカレンダーに追加します</p>
+          <button class="search-btn" id="aiSearchBtn" onclick="runAISearch()">
+            ▶ AI検索を実行
+          </button>
+          <div class="ai-result" id="aiResult"></div>
+        </div>
+      </div>
+
+      <!-- UPCOMING -->
+      <div class="upcoming-panel">
+        <div class="panel-header">
+          <span style="color:var(--accent2);font-size:0.8rem">◈</span>
+          <div class="panel-title" style="color:var(--text)">UPCOMING</div>
+        </div>
+        <div class="upcoming-list" id="upcomingList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FAB -->
+<button class="fab" onclick="openModal()" title="手動追加">＋</button>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">アイテムを追加</div>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>製品名</label>
+        <input type="text" id="formName" placeholder="例: RG νガンダム" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>日付</label>
+          <input type="date" id="formDate" />
+        </div>
+        <div class="form-group">
+          <label>種別</label>
+          <select id="formType">
+            <option value="new">新製品</option>
+            <option value="restock">再販</option>
+            <option value="preorder">予約開始</option>
+            <option value="limited">GB限定品</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>価格</label>
+          <input type="text" id="formPrice" placeholder="例: ¥4,950" />
+        </div>
+        <div class="form-group">
+          <label>グレード</label>
+          <select id="formGrade">
+            <option value="">---</option>
+            <option>HG</option>
+            <option>RG</option>
+            <option>MG</option>
+            <option>PG</option>
+            <option>SD</option>
+            <option>RE/100</option>
+            <option>MG Ver.Ka</option>
+            <option>その他</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">CANCEL</button>
+      <button class="btn-add" onclick="addItem()">ADD</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== STATE ====================
+let currentDate = new Date();
+let viewYear = currentDate.getFullYear();
+let viewMonth = currentDate.getMonth();
+
+let items = JSON.parse(localStorage.getItem('gunpla_items') || 'null') || [
+  { id: 1, name: 'RG νガンダム', date: getDateStr(0), type: 'new', price: '¥5,280', grade: 'RG' },
+  { id: 2, name: 'HG ガンダムルブリスウル', date: getDateStr(3), type: 'restock', price: '¥1,980', grade: 'HG' },
+  { id: 3, name: 'MG ユニコーンガンダム Ver.Ka', date: getDateStr(7), type: 'preorder', price: '¥8,800', grade: 'MG Ver.Ka' },
+  { id: 4, name: 'PG ストライクフリーダム', date: getDateStr(12), type: 'limited', price: '¥27,500', grade: 'PG' },
+  { id: 5, name: 'RG サザビー', date: getDateStr(18), type: 'new', price: '¥4,620', grade: 'RG' },
+  { id: 6, name: 'HG ガンダムエアリアル改修型', date: getDateStr(22), type: 'restock', price: '¥1,870', grade: 'HG' },
+];
+
+function getDateStr(daysOffset) {
+  const d = new Date();
+  d.setDate(d.getDate() + daysOffset);
+  return d.toISOString().split('T')[0];
+}
+
+function saveItems() {
+  localStorage.setItem('gunpla_items', JSON.stringify(items));
+}
+
+// ==================== CLOCK ====================
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toTimeString().slice(0,8);
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ==================== CALENDAR ====================
+const MONTHS_JP = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+const MONTHS_EN = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+
+function renderCalendar() {
+  document.getElementById('monthTitle').textContent = `${viewYear} // ${MONTHS_JP[viewMonth]}`;
+  const grid = document.getElementById('calendarGrid');
+
+  // Remove day cells (keep headers)
+  const cells = grid.querySelectorAll('.day-cell');
+  cells.forEach(c => c.remove());
+
+  const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+  const daysInPrev = new Date(viewYear, viewMonth, 0).getDate();
+  const todayStr = currentDate.toISOString().split('T')[0];
+
+  // Prev month
+  for (let i = firstDay - 1; i >= 0; i--) {
+    const d = daysInPrev - i;
+    const dateStr = `${viewYear}-${String(viewMonth).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    grid.appendChild(createCell(d, dateStr, true));
+  }
+
+  // Current month
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${viewYear}-${String(viewMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const cell = createCell(d, dateStr, false);
+    if (dateStr === todayStr) cell.classList.add('today');
+    grid.appendChild(cell);
+  }
+
+  // Next month fill
+  const total = firstDay + daysInMonth;
+  const remaining = total % 7 === 0 ? 0 : 7 - (total % 7);
+  for (let d = 1; d <= remaining; d++) {
+    const dateStr = `${viewYear}-${String(viewMonth+2).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    grid.appendChild(createCell(d, dateStr, true));
+  }
+
+  renderUpcoming();
+}
+
+function createCell(day, dateStr, otherMonth) {
+  const cell = document.createElement('div');
+  cell.className = 'day-cell' + (otherMonth ? ' other-month' : '');
+  cell.innerHTML = `<div class="day-num">${String(day).padStart(2,'0')}</div>`;
+
+  const dayItems = items.filter(i => i.date === dateStr);
+  if (dayItems.length > 0) {
+    cell.classList.add('has-events');
+    dayItems.slice(0, 3).forEach(item => {
+      const chip = document.createElement('div');
+      chip.className = `event-chip chip-${item.type}`;
+      chip.textContent = item.name;
+      cell.appendChild(chip);
+    });
+    if (dayItems.length > 3) {
+      const more = document.createElement('div');
+      more.style.cssText = 'font-size:0.58rem;color:var(--muted);font-family:Share Tech Mono,monospace;';
+      more.textContent = `+${dayItems.length - 3} more`;
+      cell.appendChild(more);
+    }
+  }
+
+  return cell;
+}
+
+function changeMonth(dir) {
+  viewMonth += dir;
+  if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+  if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+  renderCalendar();
+}
+
+// ==================== UPCOMING ====================
+function renderUpcoming() {
+  const list = document.getElementById('upcomingList');
+  const todayStr = currentDate.toISOString().split('T')[0];
+  const upcoming = items
+    .filter(i => i.date >= todayStr)
+    .sort((a,b) => a.date.localeCompare(b.date))
+    .slice(0, 20);
+
+  if (upcoming.length === 0) {
+    list.innerHTML = '<div class="empty">予定なし</div>';
+    return;
+  }
+
+  list.innerHTML = upcoming.map(item => {
+    const d = new Date(item.date + 'T00:00:00');
+    const mon = MONTHS_EN[d.getMonth()];
+    const day = String(d.getDate()).padStart(2,'0');
+    const typeLabels = { new:'新製品', restock:'再販', preorder:'予約', limited:'GB限定' };
+    return `
+      <div class="upcoming-item">
+        <div class="upcoming-date">
+          <div class="month">${mon}</div>
+          <div class="day">${day}</div>
+        </div>
+        <div class="upcoming-info">
+          <div class="upcoming-name">${item.name}</div>
+          <div class="upcoming-meta">
+            <span class="tag tag-${item.type}">${typeLabels[item.type]}</span>
+            ${item.grade ? `<span style="font-size:0.62rem;color:var(--muted);font-family:'Share Tech Mono',monospace;">${item.grade}</span>` : ''}
+            ${item.price ? `<span class="upcoming-price">${item.price}</span>` : ''}
+          </div>
+        </div>
+        <button class="del-btn" onclick="deleteItem(${item.id})">DEL</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function deleteItem(id) {
+  items = items.filter(i => i.id !== id);
+  saveItems();
+  renderCalendar();
+  showToast('削除しました');
+}
+
+// ==================== MODAL ====================
+function openModal() {
+  document.getElementById('formDate').value = currentDate.toISOString().split('T')[0];
+  document.getElementById('formName').value = '';
+  document.getElementById('formPrice').value = '';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function addItem() {
+  const name = document.getElementById('formName').value.trim();
+  const date = document.getElementById('formDate').value;
+  const type = document.getElementById('formType').value;
+  const price = document.getElementById('formPrice').value.trim();
+  const grade = document.getElementById('formGrade').value;
+
+  if (!name || !date) { showToast('製品名と日付を入力してください'); return; }
+
+  const id = Date.now();
+  items.push({ id, name, date, type, price, grade });
+  saveItems();
+  renderCalendar();
+  closeModal();
+  showToast('追加しました！');
+}
+
+// ==================== AI SEARCH ====================
+async function runAISearch() {
+  const btn = document.getElementById('aiSearchBtn');
+  const result = document.getElementById('aiResult');
+
+  btn.disabled = true;
+  btn.classList.add('loading');
+  btn.textContent = '検索中...';
+  result.className = 'ai-result visible';
+  result.textContent = 'AIが最新情報を検索しています...';
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+        messages: [{
+          role: 'user',
+          content: `今月と来月のガンプラ（ガンダムプラモデル）の発売予定・再販予定・予約開始情報・ガンダムベース限定品の情報を検索してください。
+          
+以下のJSON形式のみで返答してください（マークダウンや説明文は不要）：
+[
+  {"name":"製品名","date":"YYYY-MM-DD","type":"new|restock|preorder|limited","price":"価格","grade":"グレード"},
+  ...
+]
+
+typeの値: new=新製品, restock=再販, preorder=予約開始, limited=GB限定品
+今日の日付: ${new Date().toISOString().split('T')[0]}`
+        }]
+      })
+    });
+
+    const data = await res.json();
+    const text = data.content.map(b => b.type === 'text' ? b.text : '').join('');
+
+    let parsed;
+    try {
+      const cleaned = text.replace(/```json|```/g, '').trim();
+      const match = cleaned.match(/\[[\s\S]*\]/);
+      parsed = JSON.parse(match ? match[0] : cleaned);
+    } catch {
+      result.textContent = '情報の取得に失敗しました。しばらくしてから再試行してください。';
+      return;
+    }
+
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      result.textContent = '現在取得できる情報がありませんでした。';
+      return;
+    }
+
+    // Add to items (skip duplicates)
+    let added = 0;
+    parsed.forEach(p => {
+      if (p.name && p.date) {
+        const exists = items.some(i => i.name === p.name && i.date === p.date);
+        if (!exists) {
+          items.push({ id: Date.now() + Math.random(), ...p });
+          added++;
+        }
+      }
+    });
+
+    saveItems();
+    renderCalendar();
+
+    result.innerHTML = `<span style="color:var(--accent3)">✓ ${added}件追加しました</span><br><br>` +
+      parsed.slice(0, 5).map(p => `• ${p.date} ${p.name}`).join('<br>') +
+      (parsed.length > 5 ? `<br>... 他${parsed.length-5}件` : '');
+
+    showToast(`${added}件の情報を追加しました`);
+
+  } catch (e) {
+    result.textContent = 'エラーが発生しました: ' + e.message;
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    btn.textContent = '▶ AI検索を実行';
+  }
+}
+
+// ==================== TOAST ====================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ==================== INIT ====================
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+});
+
+renderCalendar();
+</script>
+</body>
+</html>
